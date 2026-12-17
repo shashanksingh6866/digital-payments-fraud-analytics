@@ -1,0 +1,8 @@
+================ TASK 11: WELCH'S t-TEST REPORT ================
+Group 1 (UPI) Mean:  4.8646 seconds
+Group 2 (Card) Mean: 5.4724 seconds
+Mean Difference:     -0.6078 seconds
+t-statistic:         -49.0477
+p-value:             0.0000e+00
+Decision:            Reject H0 (Statistically significant latency difference)
+=================================================================

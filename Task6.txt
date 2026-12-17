@@ -1,0 +1,30 @@
+-- Top 10 Merchants Concentration
+WITH MERCHANT_SPEND AS (
+    SELECT 
+        m.merchant_id,
+        m.merchant_name,
+        SUM(pt.amount) AS merchant_amount
+    FROM PAYMENT_TRANSACTION pt
+    JOIN MERCHANT m ON pt.merchant_id = m.merchant_id
+    WHERE pt.status = 'SUCCESS'
+    GROUP BY m.merchant_id, m.merchant_name
+),
+CUMULATIVE_MERCHANT AS (
+    SELECT 
+        merchant_id,
+        merchant_name,
+        merchant_amount,
+        SUM(merchant_amount) OVER () AS total_system_amount,
+        SUM(merchant_amount) OVER (ORDER BY merchant_amount DESC) AS cumulative_amount,
+        ROW_NUMBER() OVER (ORDER BY merchant_amount DESC) AS rank
+    FROM MERCHANT_SPEND
+)
+SELECT 
+    rank,
+    merchant_id,
+    merchant_name,
+    merchant_amount,
+    ROUND(merchant_amount * 100.0 / total_system_amount, 2) AS pct_contribution,
+    ROUND(cumulative_amount * 100.0 / total_system_amount, 2) AS cumulative_pct_contribution
+FROM CUMULATIVE_MERCHANT
+WHERE rank <= 10;

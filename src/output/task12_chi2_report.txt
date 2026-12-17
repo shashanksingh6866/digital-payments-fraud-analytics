@@ -1,0 +1,14 @@
+================ TASK 12: CHI-SQUARE TEST REPORT ================
+Contingency Table (Channel x Status):
+status      FAILED  PENDING  SUCCESS
+channel                             
+CARD           805      173    15038
+NETBANKING     480      108     8309
+UPI           1465      299    20775
+WALLET          95       12     2441
+
+Chi-Square Statistic (χ²): 78.5424
+Degrees of Freedom (dof): 6
+p-value:                   7.1445e-15
+Decision:                  Reject H0 (Channel and Status are statistically associated)
+==================================================================

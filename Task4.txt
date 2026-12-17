@@ -1,0 +1,52 @@
+SELECT 
+    pt.channel,
+    b.branch_id,
+    b.branch_name,
+    c.customer_segment,
+    pt.payment_type,
+    TO_CHAR(pt.transaction_date, 'YYYY-MM') AS tx_month,
+    COUNT(pt.transaction_id) AS total_transactions,
+    SUM(CASE WHEN pt.status = 'SUCCESS' THEN 1 ELSE 0 END) AS success_count,
+    SUM(CASE WHEN pt.status = 'FAILED' THEN 1 ELSE 0 END) AS failure_count,
+    ROUND(SUM(CASE WHEN pt.status = 'SUCCESS' THEN 1 ELSE 0 END) * 100.0 / COUNT(pt.transaction_id), 2) AS success_rate,
+    ROUND(SUM(CASE WHEN pt.status = 'FAILED' THEN 1 ELSE 0 END) * 100.0 / COUNT(pt.transaction_id), 2) AS failure_rate,
+    SUM(pt.amount) AS total_amount,
+    ROUND(AVG(pt.amount), 2) AS avg_amount,
+    ROUND(AVG(pt.processing_time_sec), 2) AS avg_processing_time,
+    ROUND(PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY pt.processing_time_sec), 2) AS p95_processing_time
+FROM PAYMENT_TRANSACTION pt
+JOIN ACCOUNT a ON pt.account_id = a.account_id
+JOIN CUSTOMER c ON a.customer_id = c.customer_id
+JOIN BRANCH b ON pt.branch_id = b.branch_id
+GROUP BY 
+    pt.channel, b.branch_id, b.branch_name, c.customer_segment, 
+    pt.payment_type, TO_CHAR(pt.transaction_date, 'YYYY-MM')
+ORDER BY failure_rate DESC;
+
+
+PART-B
+
+SELECT 
+    pt.channel,
+    b.branch_id,
+    b.branch_name,
+    c.customer_segment,
+    pt.payment_type,
+    TO_CHAR(pt.transaction_date, 'YYYY-MM') AS tx_month,
+    COUNT(pt.transaction_id) AS total_transactions,
+    SUM(CASE WHEN pt.status = 'SUCCESS' THEN 1 ELSE 0 END) AS success_count,
+    SUM(CASE WHEN pt.status = 'FAILED' THEN 1 ELSE 0 END) AS failure_count,
+    ROUND(SUM(CASE WHEN pt.status = 'SUCCESS' THEN 1 ELSE 0 END) * 100.0 / COUNT(pt.transaction_id), 2) AS success_rate,
+    ROUND(SUM(CASE WHEN pt.status = 'FAILED' THEN 1 ELSE 0 END) * 100.0 / COUNT(pt.transaction_id), 2) AS failure_rate,
+    SUM(pt.amount) AS total_amount,
+    ROUND(AVG(pt.amount), 2) AS avg_amount,
+    ROUND(AVG(pt.processing_time_sec), 2) AS avg_processing_time,
+    ROUND(PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY pt.processing_time_sec), 2) AS p95_processing_time
+FROM PAYMENT_TRANSACTION pt
+JOIN ACCOUNT a ON pt.account_id = a.account_id
+JOIN CUSTOMER c ON a.customer_id = c.customer_id
+JOIN BRANCH b ON pt.branch_id = b.branch_id
+GROUP BY 
+    pt.channel, b.branch_id, b.branch_name, c.customer_segment, 
+    pt.payment_type, TO_CHAR(pt.transaction_date, 'YYYY-MM')
+ORDER BY failure_rate DESC;

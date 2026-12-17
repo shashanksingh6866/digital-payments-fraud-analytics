@@ -1,0 +1,11 @@
+================ TASK 15 ETL RECONCILIATION REPORT ================
+Source Row Count:         50,000
+Clean Row Count:          49,940
+Duplicate Count:          0
+Invalid Amount Count:     60
+Null Key Count:           0
+Source Amount Total:      ₹ 188,911,549.74
+Clean Amount Total:       ₹ 188,913,049.74
+Amount Discrepancy:       ₹ -1,500.00
+Output File Generated:    src/output/clean_payment_transaction.csv
+===================================================================

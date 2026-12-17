@@ -1,0 +1,36 @@
+================ TASK 17 & 18: A/B EXPERIMENT & POWER ANALYSIS ================
+
+PART 1: EXPERIMENT POWER ANALYSIS
+----------------------------------
+Baseline Completion (Control):         10.0%
+Minimum Meaningful Improvement:        12.0%
+Significance Level (Alpha):            0.05
+Target Statistical Power (1 - Beta):   80.0%
+Required Sample Size per Group:        3,835 users
+Total Required Experiment Sample:      7,670 users
+
+PART 2: SCENARIO INTERPRETATION
+----------------------------------
+Scenario A (Control 10.0%, Treatment 12.4%, p-value = 0.0001):
+  -> Statistically Significant Lift (+2.4%).
+  -> RECOMMENDATION: Full Rollout across 100% of user traffic.
+
+Scenario B (Control 10.0%, Treatment 10.1%, p-value = 0.72):
+  -> Statistically Insignificant. Difference is random noise.
+  -> RECOMMENDATION: Stop experiment and roll back feature.
+
+Scenario C (Control 10.0%, Treatment 12.0%, n = 2,000 per group, p-value = 0.11):
+  -> Promising +2.0% lift, but test is UNDERPOWERED (n = 2,000 < required 3,835).
+  -> RECOMMENDATION: EXTEND EXPERIMENT until sample reaches 3,835 per group.
+
+PART 3: EXECUTIVE ANSWERS
+---------------------------
+Question 1: Is the current experiment adequately powered?
+  -> NO. Current sample size of 2,000/group yields only ~48% power, carrying a high risk of Type II error.
+
+Question 2: If observed uplift is +2% but p = 0.11, what should the bank do?
+  -> DO NOT roll out yet, and DO NOT discard the feature. Extend data collection to reach 3,835 users per group.
+
+Question 3: Final Action Recommendation
+  -> EXTEND EXPERIMENT. Increasing sample size to 3,835 per group will achieve 80% power and yield a definitive decision at alpha = 0.05.
+=================================================================================

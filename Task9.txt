@@ -1,0 +1,73 @@
+SET PAGESIZE 100 LINESIZE 200;
+COLUMN CUSTOMER_ID FORMAT 999999;
+COLUMN TRANSACTION_COUNT FORMAT 999,999;
+COLUMN FAILED_COUNT FORMAT 999,999;
+COLUMN FRAUD_ALERT_COUNT FORMAT 999,999;
+COLUMN AVG_RISK_SCORE FORMAT 990.99;
+COLUMN MAX_RISK_SCORE FORMAT 990.99;
+COLUMN TOTAL_AMOUNT FORMAT 999,999,990.99;
+COLUMN TOTAL_RISK_FLAGS FORMAT 99;
+COLUMN RISK_BAND FORMAT A12;
+
+WITH CustomerRiskMetrics AS (
+    SELECT 
+        a.customer_id,
+        COUNT(DISTINCT t.transaction_id) AS transaction_count,
+        SUM(CASE WHEN t.status = 'FAILED' THEN 1 ELSE 0 END) AS failed_count,
+        COUNT(DISTINCT f.alert_id) AS fraud_alert_count,
+        AVG(t.transaction_risk_score) AS avg_risk_score,
+        MAX(t.transaction_risk_score) AS max_risk_score,
+        AVG(t.ip_risk_score) AS avg_ip_risk_score,
+        SUM(t.amount) AS total_amount,
+        AVG(t.amount) AS avg_amount
+    FROM ACCOUNT a
+    JOIN PAYMENT_TRANSACTION t ON a.account_id = t.account_id
+    LEFT JOIN FRAUD_ALERT f ON t.transaction_id = f.transaction_id
+    GROUP BY a.customer_id
+),
+RiskFlagged AS (
+    SELECT 
+        customer_id,
+        transaction_count,
+        failed_count,
+        fraud_alert_count,
+        avg_risk_score,
+        max_risk_score,
+        total_amount,
+        CASE WHEN avg_amount > 25000 THEN 1 ELSE 0 END AS flag_high_amt,
+        CASE WHEN max_risk_score > 75 THEN 1 ELSE 0 END AS flag_high_tx_risk,
+        CASE WHEN avg_ip_risk_score > 75 THEN 1 ELSE 0 END AS flag_high_ip_risk,
+        CASE WHEN failed_count >= 3 THEN 1 ELSE 0 END AS flag_failed_txs,
+        CASE WHEN fraud_alert_count >= 2 THEN 1 ELSE 0 END AS flag_fraud_alerts
+    FROM CustomerRiskMetrics
+),
+RiskScored AS (
+    SELECT 
+        customer_id,
+        transaction_count,
+        failed_count,
+        fraud_alert_count,
+        ROUND(avg_risk_score, 2) AS avg_risk_score,
+        ROUND(max_risk_score, 2) AS max_risk_score,
+        ROUND(total_amount, 2) AS total_amount,
+        (flag_high_amt + flag_high_tx_risk + flag_high_ip_risk + flag_failed_txs + flag_fraud_alerts) AS total_risk_flags
+    FROM RiskFlagged
+)
+SELECT 
+    customer_id,
+    transaction_count,
+    failed_count,
+    fraud_alert_count,
+    avg_risk_score,
+    max_risk_score,
+    total_amount,
+    total_risk_flags,
+    CASE 
+        WHEN total_risk_flags >= 4 THEN 'CRITICAL'
+        WHEN total_risk_flags = 3 THEN 'HIGH'
+        WHEN total_risk_flags = 2 THEN 'MEDIUM'
+        ELSE 'LOW'
+    END AS risk_band
+FROM RiskScored
+WHERE total_risk_flags >= 3
+ORDER BY total_risk_flags DESC, max_risk_score DESC;

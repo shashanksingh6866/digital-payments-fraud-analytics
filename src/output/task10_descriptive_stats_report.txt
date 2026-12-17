@@ -1,0 +1,29 @@
+=== Raw Dataset Amount Stats ===
+Count:              50,000
+Mean:               ₹ 3,778.23
+Median (P50):       ₹ 2,265.11
+Mode:               ₹ -50.00
+Variance:           25,060,912.32
+Std Deviation (σ):  ₹ 5,006.09
+Q1 (25th Pct):      ₹ 1,144.83
+Q3 (75th Pct):      ₹ 4,501.02
+IQR:                ₹ 3,356.19
+P90:                ₹ 8,304.52
+P95:                ₹ 11,858.10
+P99:                ₹ 23,871.85
+Skewness:           6.0370
+
+=== Cleaned Dataset Amount Stats ===
+Count:              49,940
+Mean:               ₹ 3,782.80
+Median (P50):       ₹ 2,270.27
+Mode:               ₹ 1,587.43
+Variance:           25,073,621.84
+Std Deviation (σ):  ₹ 5,007.36
+Q1 (25th Pct):      ₹ 1,148.21
+Q3 (75th Pct):      ₹ 4,503.87
+IQR:                ₹ 3,355.66
+P90:                ₹ 8,311.13
+P95:                ₹ 11,869.74
+P99:                ₹ 23,896.16
+Skewness:           6.0374

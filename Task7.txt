@@ -1,0 +1,42 @@
+SET PAGESIZE 100 LINESIZE 200;
+COLUMN TRANSACTION_ID FORMAT 9999999;
+COLUMN AUTHENTICATION_TIME_SEC FORMAT 999,990.99;
+COLUMN CALCULATED_PROCESSING_SEC FORMAT 999,990.99;
+COLUMN RECORDED_PROCESSING_SEC FORMAT 999,990.99;
+COLUMN TOTAL_LIFECYCLE_TIME_SEC FORMAT 999,990.99;
+COLUMN PCT_DIFFERENCE FORMAT 999,990.99;
+
+WITH LifecycleTimestamps AS (
+    SELECT 
+        transaction_id,
+        MAX(CASE WHEN event_type = 'INITIATED' THEN CAST(event_timestamp AS DATE) END) AS t_init,
+        MAX(CASE WHEN event_type = 'AUTHENTICATION' THEN CAST(event_timestamp AS DATE) END) AS t_auth,
+        MAX(CASE WHEN event_type = 'PROCESSING' THEN CAST(event_timestamp AS DATE) END) AS t_proc,
+        MAX(CASE WHEN event_type IN ('COMPLETED', 'TERMINATED') THEN CAST(event_timestamp AS DATE) END) AS t_end
+    FROM PAYMENT_EVENT
+    GROUP BY transaction_id
+),
+LifecycleDurations AS (
+    SELECT 
+        transaction_id,
+        t_init,
+        t_auth,
+        t_proc,
+        t_end,
+        ROUND((t_auth - t_init) * 86400, 2) AS authentication_time_sec,
+        ROUND((t_end - t_proc) * 86400, 2) AS processing_time_sec,
+        ROUND((t_end - t_init) * 86400, 2) AS total_lifecycle_time_sec
+    FROM LifecycleTimestamps
+)
+SELECT 
+    l.transaction_id,
+    l.authentication_time_sec,
+    l.processing_time_sec AS calculated_processing_sec,
+    t.processing_time_sec AS recorded_processing_sec,
+    l.total_lifecycle_time_sec,
+    ROUND(ABS(l.total_lifecycle_time_sec - t.processing_time_sec), 2) AS variance_sec,
+    ROUND(ABS(l.total_lifecycle_time_sec - t.processing_time_sec) * 100.0 / NULLIF(t.processing_time_sec, 0), 2) AS pct_difference
+FROM LifecycleDurations l
+JOIN PAYMENT_TRANSACTION t ON l.transaction_id = t.transaction_id
+WHERE t.processing_time_sec > 0
+  AND (ABS(l.total_lifecycle_time_sec - t.processing_time_sec) * 100.0 / t.processing_time_sec) > 20.0;

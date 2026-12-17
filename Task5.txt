@@ -1,0 +1,57 @@
+WITH CUSTOMER_TX_METRICS AS (
+    SELECT 
+        a.customer_id,
+        pt.transaction_id,
+        pt.transaction_date,
+        pt.amount,
+        LAG(pt.amount, 1) OVER (
+            PARTITION BY a.customer_id ORDER BY pt.transaction_date, pt.transaction_id
+        ) AS previous_transaction_amount,
+        ROW_NUMBER() OVER (
+            PARTITION BY a.customer_id ORDER BY pt.transaction_date, pt.transaction_id
+        ) AS customer_transaction_rank,
+        SUM(pt.amount) OVER (
+            PARTITION BY a.customer_id ORDER BY pt.transaction_date, pt.transaction_id
+        ) AS running_transaction_amount,
+        SUM(pt.amount) OVER (
+            PARTITION BY a.customer_id 
+            ORDER BY pt.transaction_date 
+            RANGE BETWEEN INTERVAL '30' DAY PRECEDING AND CURRENT ROW
+        ) AS rolling_30d_transaction_amount,
+        COUNT(*) OVER (PARTITION BY a.customer_id) AS total_customer_tx_count,
+        SUM(pt.amount) OVER (PARTITION BY a.customer_id) AS total_customer_amount,
+        AVG(pt.amount) OVER (PARTITION BY a.customer_id) AS avg_customer_amount
+    FROM PAYMENT_TRANSACTION pt
+    JOIN ACCOUNT a ON pt.account_id = a.account_id
+),
+LATEST_TX AS (
+    SELECT 
+        customer_id,
+        transaction_id,
+        amount,
+        previous_transaction_amount,
+        (amount - previous_transaction_amount) AS difference_from_previous,
+        customer_transaction_rank,
+        running_transaction_amount,
+        rolling_30d_transaction_amount,
+        total_customer_tx_count,
+        total_customer_amount,
+        avg_customer_amount,
+        ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY transaction_date DESC, transaction_id DESC) AS recency_rank
+    FROM CUSTOMER_TX_METRICS
+)
+SELECT 
+    customer_id,
+    transaction_id AS latest_transaction_id,
+    amount AS latest_amount,
+    previous_transaction_amount,
+    difference_from_previous,
+    customer_transaction_rank,
+    running_transaction_amount,
+    rolling_30d_transaction_amount,
+    ROUND(avg_customer_amount, 2) AS avg_customer_amount
+FROM LATEST_TX
+WHERE recency_rank = 1 
+  AND previous_transaction_amount > 0 
+  AND amount > (3 * previous_transaction_amount)
+ORDER BY difference_from_previous DESC;

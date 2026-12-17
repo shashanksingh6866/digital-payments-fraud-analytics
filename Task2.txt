@@ -1,0 +1,62 @@
+TASK2
+
+1 Identify Entities :
+BRANCH
+CUSTOMER
+CUSTOMER_KYC
+ACCOUNT
+MERCHANT
+PAYMENT_TRANSACTION
+PAYMENT_EVENT
+FRAUD_ALERT
+EXPERIMENT_ASSIGNMENT
+
+2 Identify PKs
+BRANCH: branch_id
+CUSTOMER: customer_id
+CUSTOMER_KYC:  customer_id (acts as both PK & FK)
+ACCOUNT: account_id
+MERCHANT: merchant_id
+PAYMENT_TRANSACTION: transaction_id
+PAYMENT_EVENT: event_id
+FRAUD_ALERT: alert_id
+EXPERIMENT_ASSIGNMENT: assignment_id
+
+3 Identify FKs
+ACCOUNT: customer_id, branch_id
+CUSTOMER_KYC: customer_id
+PAYMENT_TRANSACTION: account_id, merchant_id, branch_id
+PAYMENT_EVENT: transaction_id
+FRAUD_ALERT: transaction_id
+
+4 Identify Cardinalities
+BRANCH to ACCOUNT (1:M)
+CUSTOMER to ACCOUNT (1:M)
+CUSTOMER to CUSTOMER_KYC (1:1)
+ACCOUNT to PAYMENT_TRANSACTION (1:M)
+MERCHANT to PAYMENT_TRANSACTION (1:M)
+PAYMENT_TRANSACTION to PAYMENT_EVENT (1:M)
+PAYMENT_TRANSACTION to FRAUD_ALERT (1:M)
+
+5 Indentify grain of every table
+BRANCH: One row represents one physical bank branch location.
+CUSTOMER: One row represents one registered bank customer.
+CUSTOMER_KYC: One row represents the KYC compliance and risk profile for a specific customer.
+ACCOUNT: One row represents a single bank account held by a customer at a specific branch.
+MERCHANT: One row represents a registered merchant accepting payments.
+PAYMENT_TRANSACTION: One row represents one payment attempt initiated by a customer account.
+PAYMENT_EVENT: One row represents a specific status change or audit event during a transaction's lifecycle.
+FRAUD_ALERT: One row represents a single fraud detection flag or warning triggered against a transaction.
+EXPERIMENT_ASSIGNMENT: One row represents a customer's assignment to an A/B testing or feature experiment group.
+
+
+6 Identify Potential Many-to-Many (M:N) Relationships
+Customers and Merchants
+Accounts and Devices
+
+7 Identify the Transaction-Level Fact Table
+PAYMENT_TRANSACTION is the central fact table of the data model.
+
+Critical Question:
+What exactly does one row in PAYMENT_TRANSACTION represent?
+Ans: One payment attempt initiated by a customer account.

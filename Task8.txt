@@ -1,0 +1,25 @@
+SET PAGESIZE 100 LINESIZE 200;
+COLUMN CHANNEL FORMAT A15;
+COLUMN TOTAL_TX FORMAT 999,999;
+COLUMN TOTAL_ALERTS FORMAT 999,999;
+COLUMN ALERT_RATE_PCT FORMAT 990.99;
+COLUMN CONFIRMED_FRAUD_COUNT FORMAT 999,999;
+COLUMN CONFIRMED_FRAUD_RATE_PCT FORMAT 990.99;
+COLUMN FALSE_POSITIVE_COUNT FORMAT 999,999;
+COLUMN FALSE_POSITIVE_RATE_PCT FORMAT 990.99;
+COLUMN AVG_ALERT_SCORE FORMAT 990.99;
+
+SELECT 
+    t.channel,
+    COUNT(t.transaction_id) AS total_tx,
+    COUNT(f.alert_id) AS total_alerts,
+    ROUND(COUNT(f.alert_id) * 100.0 / COUNT(t.transaction_id), 2) AS alert_rate_pct,
+    SUM(CASE WHEN f.confirmed_fraud_flag = 'Y' THEN 1 ELSE 0 END) AS confirmed_fraud_count,
+    ROUND(SUM(CASE WHEN f.confirmed_fraud_flag = 'Y' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(f.alert_id), 0), 2) AS confirmed_fraud_rate_pct,
+    SUM(CASE WHEN f.confirmed_fraud_flag = 'N' THEN 1 ELSE 0 END) AS false_positive_count,
+    ROUND(SUM(CASE WHEN f.confirmed_fraud_flag = 'N' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(f.alert_id), 0), 2) AS false_positive_rate_pct,
+    ROUND(AVG(f.alert_score), 2) AS avg_alert_score
+FROM PAYMENT_TRANSACTION t
+LEFT JOIN FRAUD_ALERT f ON t.transaction_id = f.transaction_id
+GROUP BY t.channel
+ORDER BY total_alerts DESC;
